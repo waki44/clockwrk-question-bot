@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clockwrk — The dev team you don't have to hire</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif; background:#fafafa; color:#0a0a0a; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  .nav { position:sticky; top:18px; z-index:5; width:fit-content; max-width:94vw; margin:18px auto 0; background:#fff; border-radius:999px; box-shadow:0 8px 30px rgba(0,0,0,.10); padding:14px 34px; display:flex; gap:34px; font-size:15px; }
+  .nav span { white-space:nowrap; }
+  .hero { max-width:1180px; margin:0 auto; padding:56px 24px 30px; text-align:center; position:relative; }
+  .wordmark { position:relative; display:inline-block; font-size:clamp(72px,15vw,190px); font-weight:900; letter-spacing:-.06em; line-height:.95; }
+  .disc { position:absolute; width:64px; height:64px; border-radius:50%; background:rgba(166,247,80,.75); display:flex; align-items:center; justify-content:center; font-size:26px; box-shadow:0 10px 24px rgba(0,0,0,.14); backdrop-filter:blur(2px); }
+  .d1{left:6%;top:-8%} .d2{left:34%;bottom:-14%} .d3{left:55%;top:-12%} .d4{right:16%;bottom:-10%} .d5{right:-2%;top:6%}
+  .row { display:grid; grid-template-columns:1fr auto 1fr; gap:36px; align-items:center; margin-top:64px; text-align:left; }
+  .badges { display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+  .badge { background:#f4f4f5; border-radius:999px; padding:9px 18px 9px 10px; font-size:15px; display:flex; align-items:center; gap:10px; }
+  .tick { width:24px;height:24px;border-radius:50%;background:#a6f750;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800; }
+  .cta { background:#0a0a0a; color:#fff; text-decoration:none; font-size:19px; font-weight:600; padding:16px 14px 16px 34px; border-radius:999px; display:inline-flex; align-items:center; gap:18px; }
+  .cta .arr { width:42px;height:42px;border-radius:50%;background:#fff;color:#0a0a0a;display:flex;align-items:center;justify-content:center;font-size:20px; }
+  .pitch h1 { font-size:clamp(28px,3.4vw,42px); line-height:1.12; letter-spacing:-.02em; margin:0 0 14px; font-weight:650; }
+  .pitch p { color:#555; font-size:17px; line-height:1.6; margin:0; }
+  .tech { margin:64px auto 0; max-width:1000px; display:flex; justify-content:center; gap:38px; flex-wrap:wrap; color:#999; font-weight:700; font-size:17px; }
+  .section { max-width:1080px; margin:0 auto; padding:72px 24px 10px; }
+  .section h2 { font-size:38px; letter-spacing:-.02em; margin:0 0 10px; font-weight:700; }
+  .lead { color:#555; font-size:17px; margin:0 0 30px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+  .card { background:#fff; border:1px solid #eee; border-radius:26px; padding:28px; box-shadow:0 4px 18px rgba(0,0,0,.04); }
+  .card h3 { margin:0 0 8px; font-size:19px; }
+  .card p { margin:0; color:#555; line-height:1.6; font-size:15px; }
+  .price { font-size:38px; font-weight:800; letter-spacing:-.02em; margin:14px 0 4px; }
+  .price small { font-size:16px; color:#888; font-weight:500; }
+  .per { color:#777; font-size:14px; }
+  footer { max-width:1080px; margin:70px auto 0; padding:30px 24px 120px; border-top:1px solid #eee; color:#777; font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  @media (max-width:820px){ .row{grid-template-columns:1fr;text-align:center} .badges{align-items:center} .pitch{text-align:center} .nav{gap:18px;padding:12px 20px;font-size:14px} .disc{width:44px;height:44px;font-size:19px} }
+</style>
+</head>
+<body>
+  <header class="nav"><span>Process</span><span>Services</span><span>About</span><span>Showcase</span><span>Feedback</span><span>Pricing</span></header>
+
+  <section class="hero">
+    <div class="wordmark">clockwrk
+      <span class="disc d1">◷</span><span class="disc d2">✦</span><span class="disc d3">⧗</span><span class="disc d4">&lt;/&gt;</span><span class="disc d5">⚡</span>
+    </div>
+    <div class="row">
+      <div class="badges">
+        <span class="badge"><span class="tick">✓</span>Unlimited requests</span>
+        <span class="badge"><span class="tick">✓</span>One flat fee</span>
+        <span class="badge"><span class="tick">✓</span>Pause or cancel any time</span>
+      </div>
+      <a class="cta" href="https://clockwrk.io/book-a-call">Get started <span class="arr">→</span></a>
+      <div class="pitch">
+        <h1>The dev team you don't have to hire.</h1>
+        <p>Design, development and AI, delivered under your name. One weekly or monthly plan for agencies, startups and founders.</p>
+      </div>
+    </div>
+    <div class="tech"><span>HTML5</span><span>Flutter</span><span>JavaScript</span><span>Python</span><span>React</span><span>Node.js</span><span>TypeScript</span><span>Vue.js</span><span>Tailwind CSS</span><span>Figma</span></div>
+  </section>
+
+  <section class="section">
+    <h2>All you want, delivered on time</h2>
+    <p class="lead">Design, development and AI — under your name.</p>
+    <div class="grid">
+      <article class="card"><h3>Design</h3><p>Landing pages, brand identity, email design, icons and illustration.</p></article>
+      <article class="card"><h3>Development</h3><p>Websites and web apps, built and shipped under your brand.</p></article>
+      <article class="card"><h3>AI</h3><p>AI chatbots, automations and internal tools for your clients.</p></article>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Choose the relevant plan</h2>
+    <p class="lead">Pause or cancel any time.</p>
+    <div class="grid">
+      <article class="card"><h3>Startup</h3><div class="price">$870<small> /wk</small></div><div class="per">1 request at a time</div></article>
+      <article class="card"><h3>Business</h3><div class="price">$1,550<small> /wk</small></div><div class="per">2 requests at a time</div></article>
+      <article class="card"><h3>Enterprise</h3><div class="price">$2,300<small> /wk</small></div><div class="per">3 requests at a time</div></article>
+    </div>
+  </section>
+
+  <footer>
+    <span>clockwrk — A team that delivers. Built like clockwork.</span>
+    <span>Questions? Use the chat bubble.</span>
+  </footer>
+
+  <script src="/widget.js"></script>
+</body>
+</html>
