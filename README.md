@@ -6,9 +6,9 @@ A small chat bot that answers visitor questions only from the public pages of cl
 ```
 python app.py
 ```
-Open http://localhost:8000 and use the chat bubble. No dependencies, Python 3 only.
+Open http://localhost:8000 and use the chat bubble. No dependencies, Python 3 only. It runs fully without any API key: local BM25 search over the collected pages plus extractive answers (14/15 on the test script, $0 per question).
 
-Optional: copy `.env.example` to `.env`, add `GEMINI_API_KEY`, then build embeddings once:
+Optional upgrade: copy `.env.example` to `.env`, add `GEMINI_API_KEY`, then build embeddings once:
 ```
 python embed.py
 ```

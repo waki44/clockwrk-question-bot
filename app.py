@@ -201,6 +201,13 @@ def answer(q):
         "mobile app": "app development services", "api": "api integration services",
         "services dete": "services offer", "company kya karti": "what does clockwrk do", "kya krty ho": "what does clockwrk do services", "kya karte ho": "what does clockwrk do services", "kya krte ho": "what does clockwrk do services",
     }
+    # If the main content words never appear in the pages, it is off-topic
+    # (e.g. "sell cars"): refuse instead of matching a stray common word.
+    corpus_words = set()
+    for d in DOCS: corpus_words.update(d)
+    unknown = [w for w in tokens(q) if w not in corpus_words]
+    if unknown and len(unknown) >= max(1, len(tokens(q)) // 2):
+        return "Our pages do not cover that. If you want to talk it through for your work, please book a free call at https://clockwrk.io/book-a-call", []
     extra = " ".join(v for k, v in expansions.items() if k in ql)
     hits = search(q + " " + extra, k=6)
     if not hits or hits[0][0] < (0.32 if LAST_SEARCH_HYBRID else 1.0):
@@ -215,11 +222,16 @@ def answer(q):
             return gen, []
         return gen, sources[:3]
     # extractive fallback: best lines from top chunks
-    qt = set(tokens(q)); lines = []
-    for _, c in hits[:2]:
+    qt = set(tokens(q)); scored_lines = []
+    for _, c in hits[:3]:
         for line in c["text"].splitlines():
-            if len(line) > 25 and len(qt & set(tokens(line))) >= 2 and line not in lines:
-                lines.append(line.strip())
+            overlap = len(qt & set(tokens(line)))
+            if len(line) > 25 and (overlap >= 2 or (overlap >= 1 and any(ch.isdigit() for ch in line))):
+                score = overlap + (3 if any(ch.isdigit() for ch in line) else 0)
+                if line.strip() not in [l for _, l in scored_lines]:
+                    scored_lines.append((score, line.strip()))
+    scored_lines.sort(key=lambda x: -x[0])
+    lines = [l for _, l in scored_lines]
     text = " ".join(lines[:3]) if lines else hits[0][1]["text"][:400]
     return text, sources[:3]
 
