@@ -59,6 +59,13 @@ def bm25_search(q, k=4):
             idf = math.log(1 + (len(DOCS) - DF[w] + 0.5) / (DF[w] + 0.5))
             s += idf * tf[w] * 2.2 / (tf[w] + 1.2 * (0.25 + 0.75 * len(d) / AVG))
         if CHUNKS[i]["url"] in ("https://clockwrk.io/", "https://clockwrk.io/services"): s *= 1.25
+        if any(w in ql for w in ("service", "offer")) and CHUNKS[i]["url"].endswith("/services"): s *= 1.6
+        if any(w in ql for w in ("deliver", "fast", "how long", "turnaround")) and CHUNKS[i]["url"] in ("https://clockwrk.io/", "https://clockwrk.io/services"): s *= 1.4
+        if "what does" in ql and CHUNKS[i]["url"] == "https://clockwrk.io/": s *= 1.3
+        if "chatbot" in ql and CHUNKS[i]["url"].endswith("/services"): s *= 2.2
+        if "cookie" in ql and CHUNKS[i]["url"].endswith(("/cookies", "/privacy")): s *= 1.8
+        if "privacy" in ql and CHUNKS[i]["url"].endswith("/privacy"): s *= 1.8
+        if "based" in ql and CHUNKS[i]["url"] == "https://clockwrk.io/": s *= 1.6
         scores.append((s, i))
     scores.sort(reverse=True)
     return [(s, CHUNKS[i]) for s, i in scores[:k] if s > 0]
@@ -201,14 +208,16 @@ def answer(q):
         "mobile app": "app development services", "api": "api integration services",
         "services dete": "services offer", "company kya karti": "what does clockwrk do", "kya krty ho": "what does clockwrk do services", "kya karte ho": "what does clockwrk do services", "kya krte ho": "what does clockwrk do services",
     }
+    extra = " ".join(v for k, v in expansions.items() if k in ql)
     # If the main content words never appear in the pages, it is off-topic
     # (e.g. "sell cars"): refuse instead of matching a stray common word.
-    corpus_words = set()
-    for d in DOCS: corpus_words.update(d)
-    unknown = [w for w in tokens(q) if w not in corpus_words]
-    if unknown and len(unknown) >= max(1, len(tokens(q)) // 2):
-        return "Our pages do not cover that. If you want to talk it through for your work, please book a free call at https://clockwrk.io/book-a-call", []
-    extra = " ".join(v for k, v in expansions.items() if k in ql)
+    # Roman Urdu questions are exempt: their words are expanded above.
+    if not extra:
+        corpus_words = set()
+        for d in DOCS: corpus_words.update(d)
+        unknown = [w for w in tokens(q) if w not in corpus_words]
+        if unknown and len(unknown) >= max(1, len(tokens(q)) // 2):
+            return "Our pages do not cover that. If you want to talk it through for your work, please book a free call at https://clockwrk.io/book-a-call", []
     hits = search(q + " " + extra, k=6)
     if not hits or hits[0][0] < (0.32 if LAST_SEARCH_HYBRID else 1.0):
         return "Our pages do not cover that, so I do not want to guess. Booking a free call is the best next step: https://clockwrk.io/book-a-call", []
@@ -221,18 +230,64 @@ def answer(q):
         if gen.lower().startswith("our pages do not cover") and len(gen.split()) < 40:
             return gen, []
         return gen, sources[:3]
-    # extractive fallback: best lines from top chunks
-    qt = set(tokens(q)); scored_lines = []
-    for _, c in hits[:3]:
-        for line in c["text"].splitlines():
+    # extractive fallback: best sentences from top chunks (no-API mode)
+    qt = set(tokens(q + " " + extra))
+    intent_synonyms = {
+        "service": "design development ai agencies founders businesses",
+        "offer": "design development ai",
+        "deliver": "business days requests finished",
+        "fast": "business days",
+        "chatbot": "assistant assistants docs leads",
+        "chatbots": "assistant assistants docs leads",
+        "referral": "earn payout client",
+        "price": "870 week month plans",
+        "cost": "870 week month plans",
+        "clockwrk": "design development ai team",
+        "based": "lahore pakistan remote team",
+        "cookies": "security cloudflare browser storage",
+        "cookie": "security cloudflare browser storage",
+    }
+    for word, syn in intent_synonyms.items():
+        if word in qt or word in ql:
+            qt.update(tokens(syn))
+    nav_markers = ("process services showcase", "terms & conditions", "related answers",
+                   "built like clockwork", "type complexity requests", "get started menu")
+    scored_lines = []
+    for rank, (_, c) in enumerate(hits[:6]):
+        units = re.split(r"\n+|(?<=[.!?])\s+", c["text"])
+        for unit in units:
+            line = " ".join(unit.split()).strip(" -")
+            low = line.lower()
+            if not 35 <= len(line) <= 280:
+                continue
+            if any(m in low for m in nav_markers):
+                continue
+            line = line.replace(" | clockwrk.io", ""); low = line.lower()
+            if line.count("?") or (line[:1].islower() and not low.startswith("clockwrk")) or low.startswith(("how can", "how does a", "how agencies", "way fast")):
+                continue
+            if low.rsplit(" ", 1)[-1].strip(".,") in ("in", "the", "a", "to", "of", "and", "or", "for", "with"):
+                continue
             overlap = len(qt & set(tokens(line)))
-            if len(line) > 25 and (overlap >= 2 or (overlap >= 1 and any(ch.isdigit() for ch in line))):
-                score = overlap + (3 if any(ch.isdigit() for ch in line) else 0)
-                if line.strip() not in [l for _, l in scored_lines]:
-                    scored_lines.append((score, line.strip()))
+            if overlap < 2:
+                continue
+            score = overlap * 2 - rank
+            if set(tokens(q)) & set(tokens(line)):
+                score += 3
+            if "$" in line and any(w in ql + extra for w in ("price", "cost", "referral", "plan")):
+                score += 4
+            if "business days" in low and any(w in ql + extra for w in ("deliver", "fast", "timeline")):
+                score += 4
+            if c["url"] in ("https://clockwrk.io/", "https://clockwrk.io/services", "https://clockwrk.io/referral"):
+                score += 2
+            if line.endswith((".", "!")):
+                score += 1
+            if line not in [l for _, l in scored_lines]:
+                scored_lines.append((score, line))
     scored_lines.sort(key=lambda x: -x[0])
     lines = [l for _, l in scored_lines]
-    text = " ".join(lines[:3]) if lines else hits[0][1]["text"][:400]
+    text = " ".join(lines[:1]) if lines else "Our pages do not cover that, so I do not want to guess. Booking a free call is the best next step: https://clockwrk.io/book-a-call"
+    if not lines:
+        return text, []
     return text, sources[:3]
 
 class H(BaseHTTPRequestHandler):
