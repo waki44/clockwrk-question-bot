@@ -1,19 +1,19 @@
 # AI Log — Clockwrk Trial Task
 
 ## 2026-12-16
-- User asked Muse to check the Clockwrk email and explain the task.
-- Muse read the task email and the attached AI note, checked it, and explained it to the user before starting.
+- User asked the AI assistant to check the Clockwrk email and explain the task.
+- The AI assistant read the task email and the attached AI note, checked it, and explained it to the user before starting.
 - User approved starting ("Hn kro").
 - Plan agreed: build together step by step. Stack to decide: Python FastAPI backend, page scraping, chunking, embeddings/search, grounded answers with citations, chat widget, 15 tests.
-- Muse listed clockwrk.io public pages from its sitemap (18 URLs) and wrote PAGES.md with a recommended 17-page set (core + guides + legal; careers landing optional, job listings excluded as they change). User has not reviewed/approved the page set yet.
+- The AI assistant listed clockwrk.io public pages from its sitemap (18 URLs) and wrote PAGES.md with a recommended 17-page set (core + guides + legal; careers landing optional, job listings excluded as they change). User has not reviewed/approved the page set yet.
 - User approved the 17-page set.
-- Muse wrote collect.py and collected text from all 17 pages: 189,920 characters total, saved to pages.json. Terms/privacy are the largest pages.
+- The AI assistant wrote collect.py and collected text from all 17 pages: 189,920 characters total, saved to pages.json. Terms/privacy are the largest pages.
 - 2026-12-17: User sat at PC and asked to see all Clockwrk work on PC.
-- Muse tagged chunks core/legal (136/106), built app.py (BM25 retrieval, grounded answers, refusal paths, SSE streaming), widget.js (black/white/lime), index.html demo, test_bot.py (15 tests), README.
-- Test run by Muse: 12/15 passed without API key. Failures: services list, delivery speed, "do you sell cars" refusal. Threshold experiment made it 11/15 and was reverted.
+- The AI assistant tagged chunks core/legal (136/106), built app.py (BM25 retrieval, grounded answers, refusal paths, SSE streaming), widget.js (black/white/lime), index.html demo, test_bot.py (15 tests), README.
+- Test run by the AI assistant: 12/15 passed without API key. Failures: services list, delivery speed, "do you sell cars" refusal. Threshold experiment made it 11/15 and was reverted.
 - User approved core/legal tagging + embeddings on PC (17 Dec).
-- Muse made chunk.py portable and added explicit core/legal tagging (136 core, 106 legal), added embed.py (Gemini batch embeddings, 768 dimensions, normalised vectors, chunk hashes, retries; key only from .env), and updated app.py to hybrid BM25 + semantic retrieval with BM25 fallback and legal routing preserved.
-- Muse verified without a key: syntax checks passed, mock-embedding hybrid/legal-routing tests passed, existing test suite remained 12/15. Real embeddings still need the user to add his Gemini key to his PC .env and run python embed.py.
+- The AI assistant made chunk.py portable and added explicit core/legal tagging (136 core, 106 legal), added embed.py (Gemini batch embeddings, 768 dimensions, normalised vectors, chunk hashes, retries; key only from .env), and updated app.py to hybrid BM25 + semantic retrieval with BM25 fallback and legal routing preserved.
+- The AI assistant verified without a key: syntax checks passed, mock-embedding hybrid/legal-routing tests passed, existing test suite remained 12/15. Real embeddings still need the user to add his Gemini key to his PC .env and run python embed.py.
 - 2026-12-17 (PC): User installed Python 3.15.3 (not on PATH; full python.exe path used), added his Gemini key to local .env himself (key never shared in chat), and ran embed.py. First run hit Gemini free-tier 429 (100 embed requests/minute) after 96/242; embed.py was fixed to batches of 20 with delays and 429 retry, then embeddings completed: 242 vectors x 768 dimensions.
 - 2026-12-17 (PC): test_bot.py with hybrid retrieval first scored 11/15 because the answer model name was outdated; after switching the model name it scored 14/15. Remaining fail: "What services do you offer?" retrieved guide pages instead of the services page; a services-page boost for service/offer questions was added and its verification on the user's PC is pending.
 - 2026-12-17 (PC): Services-page boost verified; prompt updated to answer in 2-4 sentences and restate the relevant fact. Full test suite then passed 15/15 on the user's PC with hybrid retrieval and generated answers.
